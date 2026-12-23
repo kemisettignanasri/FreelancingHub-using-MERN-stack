@@ -1,4 +1,4 @@
-# 🚀 FreelanceHub
+#  FreelanceHub
 
 FreelanceHub is a full-stack MERN web application that connects freelancers with employers. The platform enables employers to post jobs, manage applications, and hire skilled professionals, while freelancers can create professional profiles, search for jobs, apply for opportunities, and track their application status.
 
@@ -6,9 +6,9 @@ Built using the **MERN Stack (MongoDB, Express.js, React.js, Node.js)**, the app
 
 ---
 
-## 📌 Features
+##  Features
 
-### 👨‍💼 Employer
+###  Employer
 - Register and Login
 - Secure JWT Authentication
 - Create and manage job postings
@@ -17,7 +17,7 @@ Built using the **MERN Stack (MongoDB, Express.js, React.js, Node.js)**, the app
 - Edit employer profile
 - Track applicant status
 
-### 👩‍💻 Freelancer
+###  Freelancer
 - Register and Login
 - Secure JWT Authentication
 - Create and update profile
@@ -29,7 +29,7 @@ Built using the **MERN Stack (MongoDB, Express.js, React.js, Node.js)**, the app
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 ### Frontend
 - React.js
@@ -55,7 +55,7 @@ Built using the **MERN Stack (MongoDB, Express.js, React.js, Node.js)**, the app
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 FreelanceHub/
@@ -77,7 +77,7 @@ FreelanceHub/
 
 ---
 
-## 🔐 Authentication
+##  Authentication
 
 - JWT (JSON Web Token)
 - Password Hashing using bcrypt.js
@@ -87,7 +87,7 @@ FreelanceHub/
 
 ---
 
-## ⚙️ Installation
+##  Installation
 
 ### Clone the repository
 
@@ -123,7 +123,7 @@ npm run dev
 
 ---
 
-## 🌐 Environment Variables
+##  Environment Variables
 
 Create a `.env` file inside the server folder.
 
@@ -137,7 +137,7 @@ SECRET_KEY=Your_JWT_Secret
 
 ---
 
-## 📸 Screenshots
+##  Screenshots
 
 You can add screenshots here.
 
@@ -153,7 +153,7 @@ Example:
 
 ---
 
-## ✨ Future Enhancements
+##  Future Enhancements
 
 - Real-time Chat
 - Payment Gateway Integration
