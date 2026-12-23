@@ -35,33 +35,57 @@ employerApp.post('/register', expressAsyncHandler(async (req, res) => {
   res.status(201).send({ message: "User registered successfully" });
 }));
 
-//employer login
-employerApp.post('/login',expressAsyncHandler(async(req,res)=>{
-  //get employersCollection obj
-  const employerCollection=req.app.get('employerCollection')
-  //get new employerCredential from client
-  const employerCred=req.body;
 
-  //verify email
-  let dbUserName=await employerCollection.findOne({fullName:employerCred.username})
-  //if user not existed
-  if(dbUserName==null){
-      res.send({message:"Invalid fullname"})
-  }
-  else{
-     let result = await bcryptjs.compare(employerCred.password,dbUserName.password)
-     if(result===false)
-     {
-      res.send({message:"Invalid password"})
-  }
-  else{
-      //create jwt token
-      let signedToken=jwt.sign({fullName:employerCred.fullName}, process.env.SECRET_KEY ,{expiresIn:'15m'})
-      //send res
-      res.send({message:"login success",token:signedToken,employer:dbUserName})
-  }
-  }
+// Employer Login
+employerApp.post('/login', expressAsyncHandler(async (req, res) => {
+    const employerCollection = req.app.get('employerCollection');
+    const employerCred = req.body;
+
+    // Find employer using email
+    const dbUser = await employerCollection.findOne({
+        email: employerCred.username.trim()
+    });
+
+    if (!dbUser) {
+        return res.status(401).send({
+            message: "Invalid email or password"
+        });
+    }
+
+    // Compare entered password with stored hashed password
+    const result = await bcryptjs.compare(
+        employerCred.password,
+        dbUser.password
+    );
+
+    if (!result) {
+        return res.status(401).send({
+            message: "Invalid email or password"
+        });
+    }
+
+    // Generate JWT token
+    const signedToken = jwt.sign(
+        {
+            userId: dbUser._id.toString(),
+            fullName: dbUser.fullName,
+            role: "Employer"
+        },
+        process.env.SECRET_KEY,
+        { expiresIn: '15m' }
+    );
+
+    // Do not send password hash to frontend
+    const { password, ...safeEmployer } = dbUser;
+
+    return res.status(200).send({
+        message: "login success",
+        token: signedToken,
+        employer: safeEmployer
+    });
 }));
+
+
 
  //employer edit profile
  employerApp.put('/employer/:id/editProfile', tokenVerify, expressAsyncHandler(async (req, res) => {

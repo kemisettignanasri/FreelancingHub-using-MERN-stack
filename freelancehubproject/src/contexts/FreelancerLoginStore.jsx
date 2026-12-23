@@ -30,13 +30,16 @@ function FreelancerLoginStore({ children }) {
             setFreelancerLoginStatus(true);
             setErr("");
             sessionStorage.setItem('token', requestres.token);
+            return true;
           } else{
             setCurrentFreelancer(null);
             setFreelancerLoginStatus(false);
             setErr(requestres.message);
+            return false;
           }
         } catch (error) {
           setErr(error.message);
+          return false;
         }
       }
 

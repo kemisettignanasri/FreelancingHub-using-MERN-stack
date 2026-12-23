@@ -29,13 +29,16 @@ function EmployerLoginStore({ children }) {
         setEmployerLoginStatus(true);
         setErr("");
         sessionStorage.setItem('token', requestres.token);
+        return true;
       } else {
         setCurrentEmployer(null);
         setEmployerLoginStatus(false);
         setErr(requestres.message);
+        return false;
       }
     } catch (error) {
       setErr(error.message);
+      return false;
     }
   }
 

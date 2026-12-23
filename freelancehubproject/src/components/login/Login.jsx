@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
 import { employerLoginContext } from '../../contexts/employerLoginContext';
@@ -11,20 +11,9 @@ function Login() {
   const [loginError, setLoginError] = useState(false);
   const navigate = useNavigate();
 
-  const { loginEmployer, employerLoginStatus, err: employerErr } = useContext(employerLoginContext);
-  const { loginFreelancer, freelancerLoginStatus, err: freelancerErr } = useContext(freelancerLoginContext);
+  const { loginEmployer } = useContext(employerLoginContext);
+  const { loginFreelancer } = useContext(freelancerLoginContext);
 
-  useEffect(() => {
-    if (employerLoginStatus) {
-      navigate('/employerdashboard');
-    }
-  }, [employerLoginStatus, navigate]);
-  
-  useEffect(() => {
-    if (freelancerLoginStatus) {
-      navigate('/freelancerdashboard');
-    }
-  }, [freelancerLoginStatus, navigate]);
   
   const validateForm = () => {
     let errors = {};
@@ -44,38 +33,43 @@ function Login() {
     return isValid;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (validateForm()) {
-      try {
-        console.log('Login attempt with:', username, password);
-        
-          console.log('User found in Employer list, attempting Employer login...');
-          await loginEmployer({ username, password });
 
-          if (employerLoginStatus) {
-            setLoginError(false);
+const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
+
+    try {
+        setLoginError(false);
+
+        const credentials = {
+            username: username.trim(),
+            password
+        };
+
+        // First try employer login
+        const employerSuccess = await loginEmployer(credentials);
+
+        if (employerSuccess) {
             navigate('/employerdashboard');
             return;
-          }
-        
-        
-          console.log('User found in Freelancer list, attempting Freelancer login...');
-          await loginFreelancer({ username, password });
+        }
 
-          if (freelancerLoginStatus) {
-            setLoginError(false);
+        // If employer login fails, try freelancer login
+        const freelancerSuccess = await loginFreelancer(credentials);
+
+        if (freelancerSuccess) {
             navigate('/freelancerdashboard');
             return;
-          }
-        
-        setLoginError(true); 
-      } catch (error) {
-        console.error('Error logging in:', error);
-        setLoginError(true);  
-      }
+        }
+
+        setLoginError(true);
+
+    } catch (error) {
+        console.error('Login error:', error);
+        setLoginError(true);
     }
-  };
+};
 
   return (
     <div className="login-container">

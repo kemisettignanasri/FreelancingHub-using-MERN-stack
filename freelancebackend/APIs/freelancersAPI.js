@@ -35,32 +35,59 @@ freelancerApp.post('/register', expressAsyncHandler(async (req, res) => {
 }));
 
 //freelancer login
-freelancerApp.post('/login',expressAsyncHandler(async(req,res)=>{
-  //get freelancersCollection obj
-  const freelancerCollection=req.app.get('freelancerCollection')
-  //get new freelancerCredential from client
-  const freelancerCred=req.body;
-  //verify email
-  let dbUserName=await freelancerCollection.findOne({fullName:freelancerCred.username})
-  console.log(dbUserName);
-  //if user not existed
-  if(dbUserName==null){
-      res.send({message:"Invalid email"})
-  }
-  else{
-     let result = await bcryptjs.compare(freelancerCred.password,dbUserName.password)
-     if(result===false)
-     {
-      res.send({message:"Invalid password"})
-  }
-  else{
-      //create jwt token
-      let signedToken=jwt.sign({fullName:freelancerCred.fullName}, process.env.SECRET_KEY ,{expiresIn:'15m'})
-      //send res
-      res.send({message:"login success",token:signedToken,user:dbUserName})
-  }
-  }
+
+
+// Freelancer Login
+freelancerApp.post('/login', expressAsyncHandler(async (req, res) => {
+
+    const freelancerCollection = req.app.get('freelancerCollection');
+    const freelancerCred = req.body;
+
+    // Find freelancer using email
+    const dbUser = await freelancerCollection.findOne({
+        email: freelancerCred.username.trim()
+    });
+
+    if (!dbUser) {
+        return res.status(401).send({
+            message: "Invalid email or password"
+        });
+    }
+
+    // Compare entered password with stored hashed password
+    const result = await bcryptjs.compare(
+        freelancerCred.password,
+        dbUser.password
+    );
+
+    if (!result) {
+        return res.status(401).send({
+            message: "Invalid email or password"
+        });
+    }
+
+    // Generate JWT token
+    const signedToken = jwt.sign(
+        {
+            userId: dbUser._id.toString(),
+            fullName: dbUser.fullName,
+            role: "Freelancer"
+        },
+        process.env.SECRET_KEY,
+        { expiresIn: '15m' }
+    );
+
+    // Remove password hash from response
+    const { password, ...safeFreelancer } = dbUser;
+
+    return res.status(200).send({
+        message: "login success",
+        token: signedToken,
+        user: safeFreelancer
+    });
 }));
+
+
 
 //Upload profile(resume)
 freelancerApp.put('/freelancer/:fullName/uploadProfile', expressAsyncHandler(async (req, res) => {
